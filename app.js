@@ -61,6 +61,13 @@
   function elClass(el) { return 'el-' + (EL_KEY[el] || 'to'); }
   function bgClass(el) { return 'bg-' + (EL_KEY[el] || 'to'); }
   function pct(n) { return Math.max(0, Math.min(100, Math.round(n))); }
+  function hasBatchim(w) {
+    if (!w) return false;
+    var c = w.charCodeAt(w.length - 1);
+    if (c < 0xAC00 || c > 0xD7A3) return false;
+    return (c - 0xAC00) % 28 !== 0;
+  }
+  function josa(w, withB, noB) { return hasBatchim(w) ? withB : noB; }
 
   /* ---------------------------------------------------------- 토스트 */
   var toastTimer = null;
@@ -125,6 +132,8 @@
         return '<option value="' + o.key + '">' + esc(o.label) + '</option>';
       }).join('');
       t.value = 'unknown';
+      syncSeg(p);
+      syncCal(p);
     });
 
     var saved = loadInput();
@@ -683,7 +692,7 @@
       teaser: cp.fillNote.length ? cp.fillNote[0] : '서로의 오행이 비슷한 구조',
       body: '<div class="panel">' +
         '<p><strong>서로 채워주는 부분</strong></p>' +
-        (cp.fillNote.length ? '<ul class="list-check">' + cp.fillNote.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>'
+        (cp.fillNote.length ? '<ul class="list-check">' + cp.fillNote.map(function (x) { return '<li>' + x.replace(/\bA\b/g, nmA).replace(/\bB\b/g, nmB) + '</li>'; }).join('') + '</ul>'
           : '<p class="dim">두 사람의 오행이 비슷하게 채워져 있어, 서로 부족한 곳을 기대하기보다 각자 자기 기운을 관리하는 편이 좋습니다.</p>') +
         '<p><strong>부딪히기 쉬운 지점</strong></p>' +
         '<p>' + clashText(cp) + '</p>' +
@@ -723,6 +732,19 @@
     return out;
   }
 
+  function elementText(cp, nmA, nmB) {
+    var t = cp.element.type, dir = cp.element.dir;
+    if (t === '상생') {
+      return dir === 'A→B'
+        ? nmA + '의 기운이 ' + nmB + josa(nmB, '을', '를') + ' 살려주는 관계입니다.'
+        : nmB + '의 기운이 ' + nmA + josa(nmA, '을', '를') + ' 살려주는 관계입니다.';
+    }
+    if (t === '비화') return '같은 기운끼리 통하는 관계입니다.';
+    return dir === 'A→B'
+      ? nmA + '의 기운이 ' + nmB + josa(nmB, '을', '를') + ' 눌러 주는 긴장 관계입니다.'
+      : nmB + '의 기운이 ' + nmA + josa(nmA, '을', '를') + ' 눌러 주는 긴장 관계입니다.';
+  }
+
   function renderCouple() {
     var a = state.compat.a, b = state.compat.b, cp = state.compat;
     var nmA = a.input.name ? esc(a.input.name) : '나';
@@ -743,7 +765,7 @@
 
     html += section('기운', '두 사람의 기운', '<div class="panel">' +
       '<p><strong>' + nmA + '</strong>의 일간은 <span class="' + elClass(a.dayEl) + '">' + C.DAY[a.dayGan].hanja + '</span>, <strong>' + nmB + '</strong>의 일간은 <span class="' + elClass(b.dayEl) + '">' + C.DAY[b.dayGan].hanja + '</span>입니다. ' +
-      cp.element.text + '입니다.</p>' +
+      elementText(cp, nmA, nmB) + '</p>' +
       '<p class="dim">' + (cp.zhiNote.length ? '일지 관계 — ' + cp.zhiNote.join(', ') : '일지 관계 — 특별한 합이나 충 없이 무난합니다') + '</p>' +
       '</div>', '무료');
 
