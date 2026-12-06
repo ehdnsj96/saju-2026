@@ -52,6 +52,7 @@
   };
 
   var $ = function (id) { return document.getElementById(id); };
+  var fid = function (p) { return String(p).toLowerCase(); };
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (m) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m];
@@ -98,11 +99,11 @@
   }
 
   function updateDays(p) {
-    var y = parseInt($('year-' + p).value, 10);
-    var m = parseInt($('month-' + p).value, 10);
-    var lunar = $('calendar-' + p).value === 'lunar';
+    var y = parseInt($('year-' + fid(p)).value, 10);
+    var m = parseInt($('month-' + fid(p)).value, 10);
+    var lunar = $('calendar-' + fid(p)).value === 'lunar';
     var max = daysInMonth(y, m, lunar);
-    var sel = $('day-' + p);
+    var sel = $('day-' + fid(p));
     var cur = parseInt(sel.value, 10);
     var html = '';
     for (var i = 1; i <= max; i++) html += '<option value="' + i + '">' + i + '일</option>';
@@ -112,14 +113,14 @@
 
   function initForms() {
     ['A', 'B'].forEach(function (p) {
-      fillSelect($('year-' + p), 1900, 2030, '년', true);
-      fillSelect($('month-' + p), 1, 12, '월');
-      $('year-' + p).value = p === 'A' ? '1995' : '1995';
-      $('month-' + p).value = '1';
+      fillSelect($('year-' + fid(p)), 1900, 2030, '년', true);
+      fillSelect($('month-' + fid(p)), 1, 12, '월');
+      $('year-' + fid(p)).value = p === 'A' ? '1995' : '1995';
+      $('month-' + fid(p)).value = '1';
       updateDays(p);
-      $('day-' + p).value = '1';
+      $('day-' + fid(p)).value = '1';
 
-      var t = $('time-' + p);
+      var t = $('time-' + fid(p));
       t.innerHTML = S.TIME_OPTIONS.map(function (o) {
         return '<option value="' + o.key + '">' + esc(o.label) + '</option>';
       }).join('');
@@ -131,15 +132,15 @@
       ['A', 'B'].forEach(function (p) {
         var d = saved[p];
         if (!d) return;
-        if (d.name) $('name-' + p).value = d.name;
-        $('year-' + p).value = d.year;
-        $('month-' + p).value = d.month;
+        if (d.name) $('name-' + fid(p)).value = d.name;
+        $('year-' + fid(p)).value = d.year;
+        $('month-' + fid(p)).value = d.month;
         updateDays(p);
-        $('day-' + p).value = d.day;
-        $('time-' + p).value = d.timeKey || 'unknown';
-        $('gender-' + p).value = d.gender || (p === 'A' ? 'M' : 'F');
-        $('calendar-' + p).value = d.calendar || 'solar';
-        $('leap-' + p).checked = !!d.leap;
+        $('day-' + fid(p)).value = d.day;
+        $('time-' + fid(p)).value = d.timeKey || 'unknown';
+        $('gender-' + fid(p)).value = d.gender || (p === 'A' ? 'M' : 'F');
+        $('calendar-' + fid(p)).value = d.calendar || 'solar';
+        $('leap-' + fid(p)).checked = !!d.leap;
         syncSeg(p);
         syncCal(p);
       });
@@ -148,7 +149,7 @@
   }
 
   function syncSeg(p) {
-    var g = $('gender-' + p).value;
+    var g = $('gender-' + fid(p)).value;
     var btns = document.querySelectorAll('.seg-btn[data-for="' + p + '"]');
     for (var i = 0; i < btns.length; i++) {
       var on = btns[i].getAttribute('data-gender') === g;
@@ -157,14 +158,14 @@
     }
   }
   function syncCal(p) {
-    var c = $('calendar-' + p).value;
+    var c = $('calendar-' + fid(p)).value;
     var btns = document.querySelectorAll('.cal-btn[data-for="' + p + '"]');
     for (var i = 0; i < btns.length; i++) {
       var on = btns[i].getAttribute('data-cal') === c;
       btns[i].classList.toggle('is-active', on);
       btns[i].setAttribute('aria-checked', on ? 'true' : 'false');
     }
-    $('leap-wrap-' + p).hidden = c !== 'lunar';
+    $('leap-wrap-' + fid(p)).hidden = c !== 'lunar';
     updateDays(p);
   }
 
@@ -190,22 +191,22 @@
 
       if (t.classList.contains('seg-btn')) {
         var p = t.getAttribute('data-for');
-        $('gender-' + p).value = t.getAttribute('data-gender');
+        $('gender-' + fid(p)).value = t.getAttribute('data-gender');
         syncSeg(p);
         return;
       }
       if (t.classList.contains('cal-btn')) {
         var p2 = t.getAttribute('data-for');
-        $('calendar-' + p2).value = t.getAttribute('data-cal');
+        $('calendar-' + fid(p2)).value = t.getAttribute('data-cal');
         syncCal(p2);
         return;
       }
     });
 
     ['A', 'B'].forEach(function (p) {
-      $('year-' + p).addEventListener('change', function () { updateDays(p); });
-      $('month-' + p).addEventListener('change', function () { updateDays(p); });
-      $('leap-' + p).addEventListener('change', function () { updateDays(p); });
+      $('year-' + fid(p)).addEventListener('change', function () { updateDays(p); });
+      $('month-' + fid(p)).addEventListener('change', function () { updateDays(p); });
+      $('leap-' + fid(p)).addEventListener('change', function () { updateDays(p); });
     });
 
     $('saju-form').addEventListener('submit', function (e) {
@@ -259,14 +260,14 @@
   /* ---------------------------------------------------------- 실행 */
   function readPerson(p) {
     return {
-      name: ($('name-' + p).value || '').trim(),
-      gender: $('gender-' + p).value,
-      calendar: $('calendar-' + p).value,
-      leap: $('leap-' + p).checked,
-      year: parseInt($('year-' + p).value, 10),
-      month: parseInt($('month-' + p).value, 10),
-      day: parseInt($('day-' + p).value, 10),
-      timeKey: $('time-' + p).value
+      name: ($('name-' + fid(p)).value || '').trim(),
+      gender: $('gender-' + fid(p)).value,
+      calendar: $('calendar-' + fid(p)).value,
+      leap: $('leap-' + fid(p)).checked,
+      year: parseInt($('year-' + fid(p)).value, 10),
+      month: parseInt($('month-' + fid(p)).value, 10),
+      day: parseInt($('day-' + fid(p)).value, 10),
+      timeKey: $('time-' + fid(p)).value
     };
   }
 
