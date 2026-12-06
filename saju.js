@@ -580,7 +580,7 @@
       else if (r.type === '해') { zhiScore -= 5; zhiNote.push('일지 해'); }
       else if (r.type === '파') { zhiScore -= 4; zhiNote.push('일지 파'); }
     });
-    if (!rels.length) zhiNote.push('일지 무난');
+    if (!rels.length) zhiNote.push('무난');
 
     // 오행 보완: 서로의 부족한 기운을 채워주는가
     var fill = 0, fillNote = [];

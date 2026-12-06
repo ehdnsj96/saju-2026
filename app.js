@@ -698,7 +698,7 @@
           : '<p class="dim">두 사람의 오행이 비슷하게 채워져 있어, 서로 부족한 곳을 기대하기보다 각자 자기 기운을 관리하는 편이 좋습니다.</p>') +
         '<p><strong>부딪히기 쉬운 지점</strong></p>' +
         '<p>' + clashText(cp) + '</p>' +
-        '<p class="dim">관계가 흔들릴 때는 <strong>' + a.yong.el + '</strong>과 <strong>' + b.yong.el + '</strong> 기운을 함께 쓰는 것이 좋습니다. ' +
+        '<p class="dim">관계가 흔들릴 때는 <strong>' + a.yong.el + '</strong>' + josa(a.yong.el, '과', '와') + ' <strong>' + b.yong.el + '</strong> 기운을 함께 쓰는 것이 좋습니다. ' +
         C.FORTUNE[a.yong.el].acts[0] + '처럼 두 사람이 함께할 수 있는 행동을 하나 정해 보세요.</p>' +
         '</div>'
     });
@@ -776,7 +776,7 @@
     html += section('기운', '두 사람의 기운', '<div class="panel">' +
       '<p><strong>' + nmA + '</strong>의 일간은 <span class="' + elClass(a.dayEl) + '">' + C.DAY[a.dayGan].hanja + '</span>, <strong>' + nmB + '</strong>의 일간은 <span class="' + elClass(b.dayEl) + '">' + C.DAY[b.dayGan].hanja + '</span>입니다. ' +
       elementText(cp, nmA, nmB) + '</p>' +
-      '<p class="dim">' + (cp.zhiNote.length ? '일지 관계 — ' + cp.zhiNote.join(', ') : '일지 관계 — 특별한 합이나 충 없이 무난합니다') + '</p>' +
+      '<p class="dim">' + (cp.zhiNote.length ? '일지 ' + cp.zhiNote.join(', ') : '일지 관계 — 특별한 합이나 충 없이 무난합니다') + '</p>' +
       '</div>', '무료');
 
     var secs = couplePaidSections(cp);
