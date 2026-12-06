@@ -450,23 +450,22 @@
     return arr.slice(0, n);
   }
 
-  function pickMonths(c, pref, weight, relBonus) {
-    var pool = c.months.filter(function (m) { return m.score >= 55; });
-    if (pool.length < 2) pool = c.months.slice();
-    return pool.slice().sort(function (a, b) {
-      var wa = pref.indexOf(a.si) >= 0 ? weight : 0;
-      var wb = pref.indexOf(b.si) >= 0 ? weight : 0;
-      if (relBonus) {
-        if (a.rels.some(function (r) { return r.type === '육합' || r.type === '삼합'; })) wa += relBonus;
-        if (b.rels.some(function (r) { return r.type === '육합' || r.type === '삼합'; })) wb += relBonus;
-      }
-      return (b.score + wb) - (a.score + wa);
-    }).slice(0, 2);
+  function pickMonths(c, prefs) {
+    var hit = c.months.filter(function (m) { return prefs.indexOf(m.si) >= 0; })
+      .sort(function (a, b) { return b.score - a.score; });
+    if (hit.length < 2) {
+      var rest = c.months.filter(function (m) { return prefs.indexOf(m.si) < 0; })
+        .sort(function (a, b) { return b.score - a.score; });
+      while (hit.length < 2 && rest.length) hit.push(rest.shift());
+    }
+    return hit.slice(0, 2);
   }
 
-  function moneyMonths(c) { return pickMonths(c, ['편재', '정재', '식신'], 10, 0); }
-  function workMonths(c) { return pickMonths(c, ['정관', '정인', '편관'], 10, 0); }
-  function loveMonths(c) { return pickMonths(c, ['정재', '정관', '편재'], 10, 6); }
+  function moneyMonths(c) { return pickMonths(c, ['편재', '정재', '식신']); }
+  function workMonths(c) { return pickMonths(c, ['정관', '편관', '정인', '편인']); }
+  function loveMonths(c) {
+    return pickMonths(c, c.input.gender === 'F' ? ['정관', '편관', '정재'] : ['정재', '편재', '정관']);
+  }
 
   function monthChip(m) { return '<span class="chip gold">' + m.label + ' ' + m.text + '</span>'; }
   function byMonth(a, b) { return a.index - b.index; }
