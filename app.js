@@ -309,6 +309,7 @@
 
   /* ---------------------------------------------------------- 렌더 */
   function render() {
+    if (!state.chartA) return;
     var html = '';
     if (state.mode === 'couple' && state.compat) html = renderCouple();
     else html = renderSolo();
@@ -397,14 +398,22 @@
   function seunParagraph(c) {
     var P = c.input.name ? esc(c.input.name) + '님' : '나';
     var sip = C.SIP[c.seun.siGan];
-    var s = '<p>2026년은 <strong>병오(丙午)</strong>년입니다. 세운의 천간 <strong>병화(丙火)</strong>가 ' + P + ' 일간 <strong>' + c.dayGanKr + c.dayEl + '</strong>에게 <span class="hl">' + c.seun.siGan + '(' + c.seun.siGanHanja + ')</span>으로 들어옵니다. ' + sip.summary + '</p>';
-    if (c.seun.relNotes.length) {
-      s += '<p class="dim">세운의 지지 <strong>오화(午火)</strong>는 ' + c.seun.relNotes.join(', ') + '의 관계를 맺습니다.';
+    var s = '<p>2026년은 <strong>병오(丙午)</strong>년입니다. 세운의 천간 <strong>병화(丙火)</strong>가 ' + P + ' 일간 <strong>' + c.dayGanKr + c.dayEl + '</strong>에게 <span class="hl">' + c.seun.siGan + '(' + c.seun.siGanHanja + ')</span>' + josa(c.seun.siGan, '으로', '로') + ' 들어옵니다. ' + sip.summary + '</p>';
+    if (c.seun.rels.length) {
+      s += '<p class="dim">세운의 지지 <strong>오화(午火)</strong>는 ' + relText(c.seun.rels) + '의 관계를 맺습니다.';
       var hasChung = c.seun.rels.some(function (r) { return r.type === '충'; });
       if (hasChung) s += ' 충(沖)이 걸린 해는 갑작스러운 이동·변화·계약 변경이 생기기 쉬우니, 큰 결정은 서두르지 않는 편이 좋습니다.';
       s += '</p>';
     }
     return s;
+  }
+
+  var REL_HANJA = { '충': '沖', '형': '刑', '자형': '自刑', '파': '破', '해': '害', '육합': '六合', '삼합': '三合' };
+  function relText(rels) {
+    return rels.map(function (r) {
+      var kr = S.ZHI_KR[r.zhi] || '';
+      return r.pos + ' ' + kr + '(' + r.zhi + ')' + josa(kr, '과', '와') + ' ' + r.type + (REL_HANJA[r.type] ? '(' + REL_HANJA[r.type] + ')' : '');
+    }).join(', ');
   }
 
   function monthDetailText(m) {
@@ -503,7 +512,7 @@
       scoreRing(c.scores.total, gradeText(c.scores.total)) +
       '<div class="kw-row" style="margin:14px 0 4px">' + c.keywords.map(function (k) { return '<span class="kw">' + k + '</span>'; }).join('') + '</div>' +
       seunParagraph(c) +
-      '<p class="dim">사주 강약 — ' + c.strength.label + '(지지율 ' + Math.round(c.strength.ratio * 100) + '%). ' + C.STRENGTH_NOTE[c.strength.label] + '</p>' +
+      '<p class="dim">사주 강약 — ' + c.strength.label + '(신강도 ' + Math.round(c.strength.ratio * 100) + '%). ' + C.STRENGTH_NOTE[c.strength.label] + '</p>' +
       '</div>', '무료');
 
     return html;
