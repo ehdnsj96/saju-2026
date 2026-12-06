@@ -43,5 +43,5 @@ checks = """
   return out;
 })()
 """
-res = ctx.eval(checks)
-print('content issues:', list(res) if res else 'none')
+res = json.loads(ctx.eval("JSON.stringify(%s)" % checks))
+print('content issues:', res if res else 'none')

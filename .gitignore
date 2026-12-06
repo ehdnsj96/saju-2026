@@ -3,3 +3,4 @@ promo/*.mp4
 promo/*.png
 promo/*.mp3
 promo/list.txt
+__pycache__/
