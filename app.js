@@ -362,7 +362,7 @@
       var v = c.elements.pct[e];
       return '<div class="bar-row">' +
         '<span class="b-label ' + elClass(e) + '">' + e + '</span>' +
-        '<span class="bar-track"><i class="bar-fill ' + bgClass(e) + '" style="width:' + pct(v * 3.2) + '%"></i></span>' +
+        '<span class="bar-track"><i class="bar-fill ' + bgClass(e) + '" style="width:' + pct(v) + '%"></i></span>' +
         '<span class="b-val">' + Math.round(v) + '%</span>' +
         '</div>';
     }).join('') + '</div>';
