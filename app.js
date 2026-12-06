@@ -24,8 +24,8 @@
 
     // ③ 입금 확인을 받을 연락 채널 (있는 것만 채우면 버튼이 나타납니다)
     contactEmail: '',
-    contactUrl: '',
-    contactLabel: '문의 채널로 보내기',
+    contactUrl: 'https://open.kakao.com/o/sQfxNc0i',
+    contactLabel: '오픈채팅으로 입금 확인 보내기',
 
     // ④ 열람 코드 (결제 확인 후 구매자에게 알려 줄 코드)
     //    기본 코드: 2026SAJU  → 아래 해시가 그 값입니다. 코드를 바꾸면 해시도 바꿔 주세요.
