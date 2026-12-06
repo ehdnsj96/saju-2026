@@ -250,13 +250,22 @@
   };
 
   var REL_PHRASE = {
-    '충': '사주와 부딪히는 기운이라 일정이 밀리거나 이동이 잦습니다. 중요한 계약·수술·이사는 미루는 편이 좋습니다.',
-    '형': '사람 사이의 신경전이 생기기 쉬운 달입니다.',
+    '충': '사주와 부딪히는 기운이라 일정이 밀리거나 이동이 잦습니다.',
+    '형': '사람 사이의 신경전이 생기기 쉽습니다.',
     '자형': '스스로를 조이는 달입니다.',
-    '파': '작은 일이 어긋나기 쉬운 달입니다.',
-    '해': '은근한 오해가 쌓이기 쉬운 달입니다.',
+    '파': '작은 일이 어긋나기 쉽습니다.',
+    '해': '은근한 오해가 쌓이기 쉽습니다.',
     '육합': '사람과 일이 잘 붙는 달입니다.',
     '삼합': '힘이 모이는 달입니다.'
+  };
+
+  /* 부딪히는 달에 실제로 할 행동 */
+  var REL_ADVICE = {
+    '충': '큰 계약·이사는 이 달을 피하세요.',
+    '형': '말과 문서를 한 번 더 확인하세요.',
+    '자형': '잠과 일정을 줄이세요. 몸이 먼저 갑니다.',
+    '파': '예약·송금은 하루 여유를 두세요.',
+    '해': '오해는 그 자리에서 푸세요. 미루면 커집니다.'
   };
 
   /* 궁합 해설 */
@@ -514,7 +523,7 @@
 
   root.SajuContent = {
     DAY: DAY, SIP: SIP, EL: EL, FORTUNE: FORTUNE, STRENGTH_NOTE: STRENGTH_NOTE,
-    SIP_MONTH: SIP_MONTH, REL_PHRASE: REL_PHRASE, COMPAT: COMPAT, MONTH_LEVEL: MONTH_LEVEL, SHARE: SHARE,
+    SIP_MONTH: SIP_MONTH, REL_PHRASE: REL_PHRASE, REL_ADVICE: REL_ADVICE, COMPAT: COMPAT, MONTH_LEVEL: MONTH_LEVEL, SHARE: SHARE,
     BOMB: BOMB
   };
 }(typeof globalThis !== 'undefined' ? globalThis : this));

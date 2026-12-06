@@ -480,12 +480,13 @@
   }
 
   function monthDetailText(m) {
+    var head = C.SIP_MONTH[m.si].head;
     var tip = C.SIP_MONTH[m.si].tip;
     var neg = m.rels.filter(function (r) { return ['충', '형', '자형', '파', '해'].indexOf(r.type) >= 0; })[0];
     var pos = m.rels.filter(function (r) { return ['삼합', '육합'].indexOf(r.type) >= 0; })[0];
-    if (neg) return C.REL_PHRASE[neg.type] + ' ' + tip;
-    if (pos) return C.REL_PHRASE[pos.type] + ' ' + tip;
-    return C.SIP_MONTH[m.si].head + '. ' + tip;
+    if (neg) return head + '. 다만 ' + C.REL_PHRASE[neg.type] + ' ' + (C.REL_ADVICE[neg.type] || '');
+    if (pos) return head + '. ' + C.REL_PHRASE[pos.type] + ' ' + tip;
+    return head + '. ' + tip;
   }
 
   function monthListHTML(c) {
@@ -621,7 +622,31 @@
     return neg ? '사주와 부딪히는 기운이 있어' : '큰 흐름은 무난하지만';
   }
 
-  /* 잠금 카드 — 실제 계산된 훅 문장을 먼저 보여 주고 본문만 블러 */
+  /* 잠금 카드 — 훅 문장은 보이고, 본문은 앞부분만 블러로 깔아 둔다 */
+  function previewOf(body, limit) {
+    limit = limit || 760;
+    if (body.length <= limit) return body;
+    var cut = body.slice(0, limit);
+    // 마지막으로 완전히 닫힌 블록 뒤에서 자른다
+    var re = /<\/(p|li|div)>/g, m, end = -1;
+    while ((m = re.exec(cut))) end = m.index + m[0].length;
+    if (end > 0) cut = cut.slice(0, end);
+    // 열린 태그 닫기
+    var voidTags = ['br', 'img', 'input', 'meta', 'link', 'hr'];
+    var stack = [];
+    cut.replace(/<(\/?)([a-z0-9]+)[^>]*>/gi, function (all, slash, tag) {
+      tag = tag.toLowerCase();
+      if (slash) {
+        if (stack[stack.length - 1] === tag) stack.pop();
+      } else if (voidTags.indexOf(tag) < 0) {
+        stack.push(tag);
+      }
+      return all;
+    });
+    while (stack.length) cut += '</' + stack.pop() + '>';
+    return cut;
+  }
+
   function paidCardHTML(it) {
     return '<article class="paid-card reveal">' +
       '<div class="paid-head">' +
@@ -630,7 +655,7 @@
       '<span class="paid-lock">🔒</span>' +
       '</div>' +
       '<div class="paid-hook">' + it.hook + '</div>' +
-      '<div class="paid-blur" aria-hidden="true">' + it.body + '</div>' +
+      '<div class="paid-blur" aria-hidden="true">' + previewOf(it.body) + '</div>' +
       '<button type="button" class="paid-open" onclick="window.__openPay()">' +
       '<span class="paid-open-lbl">여기서 끊겼습니다</span>' +
       '<span class="paid-open-cta">이 장 열기 · ' + PAYMENT_CONFIG.priceLabel + '</span>' +
