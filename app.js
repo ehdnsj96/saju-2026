@@ -401,13 +401,11 @@
   function monthDetailText(m) {
     var head = C.SIP_MONTH[m.si].head;
     var tip = C.SIP_MONTH[m.si].tip;
-    var rel = null;
-    var order = ['충', '형', '자형', '파', '해', '삼합', '육합'];
-    for (var i = 0; i < order.length; i++) {
-      var f = m.rels.filter(function (r) { return r.type === order[i]; })[0];
-      if (f) { rel = C.REL_PHRASE[order[i]]; break; }
-    }
-    return head + '. ' + (rel ? rel + ' ' : '') + tip;
+    var neg = m.rels.filter(function (r) { return ['충', '형', '자형', '파', '해'].indexOf(r.type) >= 0; })[0];
+    var pos = m.rels.filter(function (r) { return ['삼합', '육합'].indexOf(r.type) >= 0; })[0];
+    if (neg) return C.REL_PHRASE[neg.type] + ' ' + tip;
+    if (pos) return head + '. ' + C.REL_PHRASE[pos.type];
+    return head + '. ' + tip;
   }
 
   function monthListHTML(c) {
@@ -472,7 +470,7 @@
       '<p class="who">2026 병오년 · 신년 사주 리포트</p>' +
       '<h2>' + (c.input.name ? esc(c.input.name) + '님의 사주' : '나의 사주') + '</h2>' +
       '<p class="sub">' + dayDateText(c) + ' · ' + esc(c.timeLabel) + '</p>' +
-      '<div class="big-day"><span class="han ' + elClass(c.dayEl) + '">' + c.dayPillarHanja + '</span>' +
+      '<div class="big-day"><span class="han">' + c.dayPillarHanja + '</span>' +
       '<span class="kr">일간 ' + c.dayGanKr + c.dayEl + ' · ' + d.style + '</span></div>' +
       '</div>';
 
@@ -517,68 +515,112 @@
       '</div></div>';
   }
 
-  /* 유료 5개 장 */
-  function soloPaidBlocks(c) {
-    var P = c.input.name ? esc(c.input.name) : '나';
-    var sip = C.SIP[c.seun.siGan];
-    var html = '';
+  /* ---------------------------------------------------------- 유료 장 구성 */
+  var GUIDE_HINT = {
+    '목': '이름에 나무·풀 계열 글자가 있거나 초록 계열을 즐기는 사람',
+    '화': '사람을 밝히는 일을 하거나 붉은 계열을 즐기는 사람',
+    '토': '부동산·식음료처럼 땅과 닿은 일을 하는 사람',
+    '금': '금융·법·기계처럼 정확함을 다루는 사람',
+    '수': '교육·연구·유통처럼 흐름을 다루는 사람'
+  };
 
-    // ① 재물
-    var mm = moneyMonths(c);
-    html += section('01', '재물 · 투자운과 돈 모이는 달', '<div class="panel">' +
-      '<p class="hl">재물운 ' + c.scores.money + '점</p>' +
-      '<p>' + sip.money + '</p>' +
-      '<p><strong>돈이 모이는 달</strong> — ' + mm.map(monthChip).join(' ') + '</p>' +
-      '<p class="dim">' + mm[0].label + '에는 ' + C.SIP_MONTH[mm[0].si].head + '. ' +
-      '이 달에 들어오는 제안·결제·수입을 그대로 흘려보내지 말고 기록해 두세요. ' +
-      '반대로 ' + worstMonths(c, 1)[0].label + '은(는) ' + C.SIP_MONTH[worstMonths(c, 1)[0].si].head + '이니 큰 지출은 미루는 편이 좋습니다.</p>' +
-      '</div>', '유료');
-
-    // ② 직장
-    var wm = workMonths(c);
-    var guideEl = (c.seun.siGan === '정관' || c.seun.siGan === '정인') ? c.yong.el : c.seun.ganEl;
-    html += section('02', '직장 · 이직 · 합격운과 귀인 타이밍', '<div class="panel">' +
-      '<p class="hl">직장운 ' + c.scores.work + '점</p>' +
-      '<p>' + sip.work + '</p>' +
-      '<p><strong>귀인이 오는 달</strong> — ' + wm.map(monthChip).join(' ') + '</p>' +
-      '<p class="dim">귀인은 ' + guideEl + ' 기운을 가진 사람입니다. ' + guideEl + '이 강한 사람(생년월일의 ' + guideEl + ' 기운, 또는 ' + FORTUNE_like(guideEl) + ')과 함께 일할 때 일이 풀립니다. ' +
-      '이직·면접은 ' + wm[0].label + '에 잡는 것이 가장 유리합니다.</p>' +
-      '</div>', '유료');
-
-    // ③ 연애
-    var lm = loveMonths(c);
-    html += section('03', '연애 · 결혼 · 궁합운', '<div class="panel">' +
-      '<p class="hl">연애운 ' + c.scores.love + '점</p>' +
-      '<p>' + sip.love + '</p>' +
-      (c.seun.dohwa ? '<p>2026년은 ' + P + ' 사주에 <strong>도화(桃花)</strong>가 들어오는 해입니다. 새로운 인연이 눈에 들어오고, 기존 관계에서도 설렘이 다시 올라옵니다. 다만 인연이 많아지는 만큼 선택이 흐려질 수 있으니, 기준을 먼저 정해 두세요.</p>' : '<p>2026년은 도화가 크게 들어오는 해는 아니지만, ' + lm[0].label + '을 중심으로 관계가 정리되는 흐름입니다. 급하게 만들기보다 이미 있는 인연을 깊게 하는 쪽이 좋습니다.</p>') +
-      '<p><strong>관계가 풀리는 달</strong> — ' + lm.map(monthChip).join(' ') + '</p>' +
-      '<p class="dim">배우자성은 ' + (c.input.gender === 'F' ? '관성(정관·편관)' : '재성(정재·편재)') + '으로 봅니다. ' + P + ' 사주에서는 ' + spousText(c) + '</p>' +
-      '</div>', '유료');
-
-    // ④ 월별
-    html += section('04', '2026년 1~12월 월별 운세', '<div class="panel">' + monthListHTML(c) + '</div>', '유료');
-
-    // ⑤ 개운
-    var f = C.FORTUNE[c.yong.el];
-    html += section('05', '나만의 개운 컬러 · 숫자 · 행동', '<div class="panel">' +
-      '<p>2026년 ' + P + '에게 필요한 기운은 <strong class="' + elClass(c.yong.el) + '">' + c.yong.el + '(' + c.yong.el + ')</strong>입니다. ' + c.yong.reason + '</p>' +
-      '<div class="fortune-grid">' +
-      '<div class="f-cell"><div class="k">개운 컬러</div><div class="v">' + f.colors.map(function (co, i) { return '<span class="swatch" style="background:' + (i === 0 ? f.hex : f.hex + '88') + '"></span>' + co; }).join('<br>') + '</div></div>' +
-      '<div class="f-cell"><div class="k">행운의 숫자</div><div class="v">' + f.numbers.join(' · ') + '</div></div>' +
-      '<div class="f-cell"><div class="k">방향</div><div class="v">' + f.dir + '</div></div>' +
-      '<div class="f-cell"><div class="k">소품</div><div class="v" style="font-size:12.5px">' + f.item + '</div></div>' +
-      '</div>' +
-      '<p><strong>2026년에 해 보면 좋은 것</strong></p>' +
-      '<ul class="list-check">' + f.acts.map(function (a) { return '<li>' + a + '</li>'; }).join('') + '</ul>' +
-      '<p class="dim">주의할 기운은 <strong>' + c.elements.strongest + '</strong>입니다. 이미 넘치는 기운이라, 여기에 더 기대는 선택(같은 색·같은 방식)은 피하는 편이 좋습니다.</p>' +
-      '</div>', '유료');
-
-    return html;
+  function monthCaution(m) {
+    var neg = m.rels.some(function (r) { return ['충', '형', '파', '해', '자형'].indexOf(r.type) >= 0; });
+    return neg ? '사주와 부딪히는 기운이 있어' : '큰 흐름은 무난하지만';
   }
 
-  function FORTUNE_like(el) {
-    var m = { '목': '이름에 나무·풀 계열 글자', '화': '불·햇살 계열', '토': '흙·땅 계열', '금': '쇠·보석 계열', '수': '물·비 계열' };
-    return m[el] || '';
+  function paywallHTML(items, note) {
+    var rows = items.map(function (it) {
+      return '<li><span class="pg-num">' + it.num + '</span>' +
+        '<span class="pg-text"><strong>' + it.title + '</strong><em>' + it.teaser + '</em></span>' +
+        '<span class="pg-lock">🔒</span></li>';
+    }).join('');
+    return '<div class="paywall">' +
+      '<ul class="paywall-list">' + rows + '</ul>' +
+      '<button type="button" class="btn-primary" onclick="window.__openPay()">전체 리포트 열어보기 · ' + PAYMENT_CONFIG.priceLabel + '</button>' +
+      '<p class="mini" style="text-align:center;margin-top:10px">' + note + '</p>' +
+      '</div>';
+  }
+
+  function paidSections(secs) {
+    return secs.map(function (s) { return section(s.num, s.title, s.body, '유료'); }).join('');
+  }
+
+  /* 개인 리포트 - 유료 5개 장 */
+  function soloPaidSections(c) {
+    var P = c.input.name ? esc(c.input.name) + ' 님' : '나';
+    var sip = C.SIP[c.seun.siGan];
+    var out = [];
+    var idxBest = bestMonths(c, 1)[0];
+    var idxWorst = worstMonths(c, 1)[0];
+
+    var mm = moneyMonths(c);
+    out.push({
+      num: '01', title: '재물 · 투자운과 돈 모이는 달',
+      teaser: '재물운 ' + c.scores.money + '점 · 돈이 모이는 달 ' + mm.map(function (m) { return m.label; }).join(', '),
+      body: '<div class="panel">' +
+        '<p class="hl">재물운 ' + c.scores.money + '점 · 2026년</p>' +
+        '<p>' + sip.money + '</p>' +
+        '<p><strong>돈이 모이는 달</strong> — ' + mm.map(monthChip).join(' ') + '</p>' +
+        '<p class="dim">' + mm[0].label + '은 ' + C.SIP_MONTH[mm[0].si].head + '. 이 달에 들어오는 제안·결제·수입은 그대로 흘려보내지 말고 기록해 두세요. ' +
+        '반대로 ' + idxWorst.label + '은 ' + monthCaution(idxWorst) + ' 큰 지출과 보증은 미루는 편이 좋습니다.</p>' +
+        '</div>'
+    });
+
+    var wm = workMonths(c);
+    var guideEl = c.yong.el;
+    out.push({
+      num: '02', title: '직장 · 이직 · 합격운과 귀인 타이밍',
+      teaser: '직장운 ' + c.scores.work + '점 · 귀인 타이밍 ' + wm[0].label,
+      body: '<div class="panel">' +
+        '<p class="hl">직장운 ' + c.scores.work + '점</p>' +
+        '<p>' + sip.work + '</p>' +
+        '<p><strong>귀인이 오는 달</strong> — ' + wm.map(monthChip).join(' ') + '</p>' +
+        '<p class="dim">귀인은 <strong>' + guideEl + '(' + S.EL_HANJA[guideEl] + ')</strong> 기운을 가진 사람입니다. ' +
+        GUIDE_HINT[guideEl] + '과 인연이 닿을 때 일이 풀립니다. 이직·면접·발표는 ' + wm[0].label + '에 잡는 것이 가장 유리합니다.</p>' +
+        '</div>'
+    });
+
+    var lm = loveMonths(c);
+    out.push({
+      num: '03', title: '연애 · 결혼 · 궁합운',
+      teaser: '연애운 ' + c.scores.love + '점 · ' + (c.seun.dohwa ? '도화(桃花)가 들어오는 해' : '관계가 정리되는 해'),
+      body: '<div class="panel">' +
+        '<p class="hl">연애운 ' + c.scores.love + '점</p>' +
+        '<p>' + sip.love + '</p>' +
+        (c.seun.dohwa
+          ? '<p>2026년은 ' + P + ' 사주에 <strong>도화(桃花)</strong>가 들어오는 해입니다. 새로운 인연이 눈에 들어오고, 기존 관계에서도 설렘이 다시 올라옵니다. 다만 인연이 많아지는 만큼 선택이 흐려질 수 있으니, 기준을 먼저 정해 두세요.</p>'
+          : '<p>2026년은 도화가 크게 들어오는 해는 아니지만, ' + lm[0].label + '을 중심으로 관계가 정리되는 흐름입니다. 급하게 만들기보다 이미 있는 인연을 깊게 하는 쪽이 좋습니다.</p>') +
+        '<p><strong>관계가 풀리는 달</strong> — ' + lm.map(monthChip).join(' ') + '</p>' +
+        '<p class="dim">배우자성은 ' + (c.input.gender === 'F' ? '관성(정관·편관)' : '재성(정재·편재)') + '으로 봅니다. ' + spousText(c) + '</p>' +
+        '</div>'
+    });
+
+    out.push({
+      num: '04', title: '2026년 1~12월 월별 운세',
+      teaser: '가장 좋은 달 ' + idxBest.label + ' · 조심할 달 ' + idxWorst.label + ' · 12개월 전체',
+      body: '<div class="panel">' + monthListHTML(c) + '</div>'
+    });
+
+    var f = C.FORTUNE[c.yong.el];
+    out.push({
+      num: '05', title: '나만의 개운 컬러 · 숫자 · 행동',
+      teaser: '개운 컬러 ' + f.colors[0] + ' · 숫자 ' + f.numbers.join('·') + ' · ' + f.dir,
+      body: '<div class="panel">' +
+        '<p>2026년 ' + P + '에게 필요한 기운은 <strong class="' + elClass(c.yong.el) + '">' + c.yong.el + '(' + S.EL_HANJA[c.yong.el] + ')</strong>입니다. ' + c.yong.reason + '</p>' +
+        '<div class="fortune-grid">' +
+        '<div class="f-cell"><div class="k">개운 컬러</div><div class="v">' + f.colors.map(function (co, i) { return '<span class="swatch" style="background:' + (i === 0 ? f.hex : f.hex + '88') + '"></span>' + co; }).join('<br>') + '</div></div>' +
+        '<div class="f-cell"><div class="k">행운의 숫자</div><div class="v">' + f.numbers.join(' · ') + '</div></div>' +
+        '<div class="f-cell"><div class="k">방향</div><div class="v">' + f.dir + '</div></div>' +
+        '<div class="f-cell"><div class="k">소품</div><div class="v" style="font-size:12.5px">' + f.item + '</div></div>' +
+        '</div>' +
+        '<p><strong>2026년에 해 보면 좋은 것</strong></p>' +
+        '<ul class="list-check">' + f.acts.map(function (a) { return '<li>' + a + '</li>'; }).join('') + '</ul>' +
+        '<p class="dim">주의할 기운은 <strong>' + c.elements.strongest + '</strong>입니다. 이미 넘치는 기운이라, 여기에 더 기대는 선택(같은 색·같은 방식)은 피하는 편이 좋습니다.</p>' +
+        '</div>'
+    });
+
+    return out;
   }
 
   function spousText(c) {
@@ -598,13 +640,14 @@
 
   function renderSolo() {
     var c = state.chartA;
-    var paid = soloPaidBlocks(c);
-    var locked = state.unlocked ? paid :
-      '<section class="section">' +
-      '<div class="section-head"><span class="num">전체</span><h3>유료 리포트 5개 장</h3><span class="tag">3,900원</span></div>' +
-      lockWrap(paid, '재물·직장·연애·월별 운세·개운 가이드까지 모두 열립니다') +
+    var secs = soloPaidSections(c);
+    var paid = state.unlocked
+      ? paidSections(secs)
+      : '<section class="section">' +
+      '<div class="section-head"><span class="num">전체</span><h3>유료 리포트 5개 장</h3><span class="tag">' + PAYMENT_CONFIG.priceLabel + '</span></div>' +
+      paywallHTML(secs, '재물·직장·연애·12개월 월별 운세·개운 가이드까지 약 4,000자') +
       '</section>';
-    return soloFreeBlocks(c) + locked + footerNote();
+    return soloFreeBlocks(c) + paid + footerNote();
   }
 
   function footerNote() {
@@ -614,6 +657,70 @@
   }
 
   /* ---------------------------------------------------------- 궁합 */
+  function couplePaidSections(cp) {
+    var a = cp.a, b = cp.b;
+    var nmA = a.input.name ? esc(a.input.name) : '나';
+    var nmB = b.input.name ? esc(b.input.name) : '상대방';
+    var ct = C.COMPAT[cp.element.type];
+    var out = [];
+
+    out.push({
+      num: '01', title: '서로에게 어떤 사람인가',
+      teaser: '두 사람의 일간과 애정 표현 · ' + ct.title,
+      body: '<div class="panel">' +
+        '<p class="hl">' + ct.title + '</p><p>' + ct.desc + '</p>' +
+        '<p><strong>' + nmA + '</strong> — ' + C.DAY[a.dayGan].title + ' · ' + C.DAY[a.dayGan].keyword + '</p>' +
+        '<p><strong>' + nmB + '</strong> — ' + C.DAY[b.dayGan].title + ' · ' + C.DAY[b.dayGan].keyword + '</p>' +
+        '<p class="dim">' + nmA + '의 애정 표현 — ' + C.DAY[a.dayGan].love + '</p>' +
+        '<p class="dim">' + nmB + '의 애정 표현 — ' + C.DAY[b.dayGan].love + '</p>' +
+        '</div>'
+    });
+
+    out.push({
+      num: '02', title: '채워주는 것 · 부딪히는 것',
+      teaser: cp.fillNote.length ? cp.fillNote[0] : '서로의 오행이 비슷한 구조',
+      body: '<div class="panel">' +
+        '<p><strong>서로 채워주는 부분</strong></p>' +
+        (cp.fillNote.length ? '<ul class="list-check">' + cp.fillNote.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>'
+          : '<p class="dim">두 사람의 오행이 비슷하게 채워져 있어, 서로 부족한 곳을 기대하기보다 각자 자기 기운을 관리하는 편이 좋습니다.</p>') +
+        '<p><strong>부딪히기 쉬운 지점</strong></p>' +
+        '<p>' + clashText(cp) + '</p>' +
+        '<p class="dim">관계가 흔들릴 때는 <strong>' + a.yong.el + '</strong>과 <strong>' + b.yong.el + '</strong> 기운을 함께 쓰는 것이 좋습니다. ' +
+        C.FORTUNE[a.yong.el].acts[0] + '처럼 두 사람이 함께할 수 있는 행동을 하나 정해 보세요.</p>' +
+        '</div>'
+    });
+
+    out.push({
+      num: '03', title: '2026년 두 사람의 흐름',
+      teaser: nmA + ' ' + a.scores.total + '점 · ' + nmB + ' ' + b.scores.total + '점 · 함께 조심할 달 ' + worstMonths(a, 1)[0].label,
+      body: '<div class="panel">' +
+        '<p><strong>' + nmA + '</strong> — 총운 ' + a.scores.total + '점 · ' + gradeText(a.scores.total) + ' · 키워드 ' + a.keywords.join(' / ') + '</p>' +
+        '<p><strong>' + nmB + '</strong> — 총운 ' + b.scores.total + '점 · ' + gradeText(b.scores.total) + ' · 키워드 ' + b.keywords.join(' / ') + '</p>' +
+        '<p><strong>두 사람이 함께 조심할 달</strong> — ' + worstMonths(a, 1).map(monthChip).join(' ') + ' ' + worstMonths(b, 1).map(monthChip).join(' ') + '</p>' +
+        '<p><strong>관계가 좋아지는 달</strong> — ' + bestMonths(a, 1).map(monthChip).join(' ') + ' ' + bestMonths(b, 1).map(monthChip).join(' ') + '</p>' +
+        '<p class="dim">두 사람의 월운이 모두 낮은 달에는 큰 결정(이사·결혼·동업)을 피하고, 한 사람이라도 좋은 달에 맞춰 이야기를 꺼내는 것이 좋습니다.</p>' +
+        '</div>'
+    });
+
+    out.push({
+      num: '04', title: '오래 가게 하는 5가지',
+      teaser: '이 관계에서 지키면 좋은 대화·돈·타이밍 규칙',
+      body: '<div class="panel"><ul class="list-check">' + compatTips(cp) + '</ul></div>'
+    });
+
+    out.push({
+      num: '05', title: '각자의 개운 포인트',
+      teaser: nmA + ' ' + C.FORTUNE[a.yong.el].colors[0] + ' · ' + nmB + ' ' + C.FORTUNE[b.yong.el].colors[0],
+      body: '<div class="panel">' +
+        '<p><strong>' + nmA + '</strong> — 개운 컬러 ' + C.FORTUNE[a.yong.el].colors[0] + ', 숫자 ' + C.FORTUNE[a.yong.el].numbers.join('·') + ', 방향 ' + C.FORTUNE[a.yong.el].dir + '</p>' +
+        '<p><strong>' + nmB + '</strong> — 개운 컬러 ' + C.FORTUNE[b.yong.el].colors[0] + ', 숫자 ' + C.FORTUNE[b.yong.el].numbers.join('·') + ', 방향 ' + C.FORTUNE[b.yong.el].dir + '</p>' +
+        '<p class="dim">두 사람이 함께 쓰는 물건(커플템·집들이 선물)은 두 사람의 보완 오행 중 하나로 고르면 관계에 도움이 됩니다.</p>' +
+        '</div>'
+    });
+
+    return out;
+  }
+
   function renderCouple() {
     var a = state.compat.a, b = state.compat.b, cp = state.compat;
     var nmA = a.input.name ? esc(a.input.name) : '나';
@@ -638,46 +745,15 @@
       '<p class="dim">' + (cp.zhiNote.length ? '일지 관계 — ' + cp.zhiNote.join(', ') : '일지 관계 — 특별한 합이나 충 없이 무난합니다') + '</p>' +
       '</div>', '무료');
 
-    var paid = '';
-    paid += section('01', '서로에게 어떤 사람인가', '<div class="panel">' +
-      '<p class="hl">' + ct.title + '</p><p>' + ct.desc + '</p>' +
-      '<p><strong>' + nmA + '</strong> — ' + C.DAY[a.dayGan].title + '. ' + C.DAY[a.dayGan].keyword + '</p>' +
-      '<p><strong>' + nmB + '</strong> — ' + C.DAY[b.dayGan].title + '. ' + C.DAY[b.dayGan].keyword + '</p>' +
-      '<p class="dim">' + nmA + '의 애정 표현 — ' + C.DAY[a.dayGan].love + '</p>' +
-      '<p class="dim">' + nmB + '의 애정 표현 — ' + C.DAY[b.dayGan].love + '</p>' +
-      '</div>', '유료');
+    var secs = couplePaidSections(cp);
+    var paid = state.unlocked
+      ? paidSections(secs)
+      : '<section class="section">' +
+      '<div class="section-head"><span class="num">전체</span><h3>유료 궁합 리포트 5개 장</h3><span class="tag">' + PAYMENT_CONFIG.priceLabel + '</span></div>' +
+      paywallHTML(secs, '두 사람의 관계·갈등 지점·2026년 함께하는 흐름까지') +
+      '</section>';
 
-    paid += section('02', '채워주는 것 · 부딪히는 것', '<div class="panel">' +
-      '<p><strong>서로 채워주는 부분</strong></p>' +
-      (cp.fillNote.length ? '<ul class="list-check">' + cp.fillNote.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' : '<p class="dim">두 사람의 오행이 비슷하게 채워져 있어, 서로 부족한 곳을 기대하기보다 각자 자기 기운을 관리하는 편이 좋습니다.</p>') +
-      '<p><strong>부딪히기 쉬운 지점</strong></p>' +
-      '<p>' + clashText(cp) + '</p>' +
-      '<p class="dim">관계가 흔들릴 때는 <strong>' + (a.yong.el) + '</strong>과 <strong>' + (b.yong.el) + '</strong> 기운을 함께 쓰는 것이 좋습니다. ' + C.FORTUNE[a.yong.el].acts[0] + '처럼 두 사람이 함께할 수 있는 행동을 하나 정해 보세요.</p>' +
-      '</div>', '유료');
-
-    paid += section('03', '2026년 두 사람의 흐름', '<div class="panel">' +
-      '<p><strong>' + nmA + '</strong> — 총운 ' + a.scores.total + '점 · ' + gradeText(a.scores.total) + ' · 키워드 ' + a.keywords.join(' / ') + '</p>' +
-      '<p><strong>' + nmB + '</strong> — 총운 ' + b.scores.total + '점 · ' + gradeText(b.scores.total) + ' · 키워드 ' + b.keywords.join(' / ') + '</p>' +
-      '<p><strong>두 사람이 함께 조심할 달</strong> — ' + worstMonths(a, 1).map(monthChip).join(' ') + ' ' + worstMonths(b, 1).map(monthChip).join(' ') + '</p>' +
-      '<p><strong>관계가 좋아지는 달</strong> — ' + bestMonths(a, 1).map(monthChip).join(' ') + ' ' + bestMonths(b, 1).map(monthChip).join(' ') + '</p>' +
-      '<p class="dim">두 사람의 월운이 모두 낮은 달에는 큰 결정(이사·결혼·동업)을 피하고, 한 사람이라도 좋은 달에 맞춰 이야기를 꺼내는 것이 좋습니다.</p>' +
-      '</div>', '유료');
-
-    paid += section('04', '오래 가게 하는 5가지', '<div class="panel"><ul class="list-check">' +
-      compatTips(cp) + '</ul></div>', '유료');
-
-    paid += section('05', '각자의 개운 포인트', '<div class="panel">' +
-      '<p><strong>' + nmA + '</strong> — 개운 컬러 ' + C.FORTUNE[a.yong.el].colors[0] + ', 숫자 ' + C.FORTUNE[a.yong.el].numbers.join('·') + ', 방향 ' + C.FORTUNE[a.yong.el].dir + '</p>' +
-      '<p><strong>' + nmB + '</strong> — 개운 컬러 ' + C.FORTUNE[b.yong.el].colors[0] + ', 숫자 ' + C.FORTUNE[b.yong.el].numbers.join('·') + ', 방향 ' + C.FORTUNE[b.yong.el].dir + '</p>' +
-      '<p class="dim">두 사람이 함께 쓰는 물건(커플템·집들이 선물)은 두 사람의 보완 오행 중 하나로 고르면 관계에 도움이 됩니다.</p>' +
-      '</div>', '유료');
-
-    var locked = state.unlocked ? paid :
-      '<section class="section">' +
-      '<div class="section-head"><span class="num">전체</span><h3>유료 궁합 리포트 5개 장</h3><span class="tag">3,900원</span></div>' +
-      lockWrap(paid, '서로에게 어떤 사람인지, 2026년 두 사람의 흐름까지') + '</section>';
-
-    return html + locked + footerNote();
+    return html + paid + footerNote();
   }
 
   function clashText(cp) {

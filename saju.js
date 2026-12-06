@@ -455,26 +455,22 @@
   /* ---------------------------------------------------------------- 월운 */
   function buildMonths(dGan, dayEl, yongEl, helperEl, natalZhi) {
     var Solar = root.Solar;
-    var segs = [];
+    // 절기월 경계를 23:30 기준으로 훑어 '그 날'을 경계일로 잡는다
+    var trans = [];
     var prev = null;
-    var start = null;
-    // 2025-12-01 ~ 2027-01-31 구간에서 절기월 경계를 훑는다
     var d = new Date(Date.UTC(2025, 11, 1));
     var end = new Date(Date.UTC(2027, 0, 31));
     while (d <= end) {
       var y = d.getUTCFullYear(), m = d.getUTCMonth() + 1, dd = d.getUTCDate();
-      var gz = Solar.fromYmdHms(y, m, dd, 12, 0, 0).getLunar().getMonthInGanZhiExact();
-      if (gz !== prev) {
-        if (prev !== null && start) {
-          segs.push({ gz: prev, startY: start.y, startM: start.m, startD: start.d, endY: y, endM: m, endD: dd });
-        }
-        start = { y: y, m: m, d: dd };
-        prev = gz;
-      }
+      var gz = Solar.fromYmdHms(y, m, dd, 23, 30, 0).getLunar().getMonthInGanZhiExact();
+      if (gz !== prev) { trans.push({ y: y, m: m, d: dd, gz: gz }); prev = gz; }
       d.setUTCDate(d.getUTCDate() + 1);
     }
-    if (prev && start) {
-      segs.push({ gz: prev, startY: start.y, startM: start.m, startD: start.d, endY: 2027, endM: 1, endD: 31 });
+
+    function minusDay(t) {
+      var dt = new Date(Date.UTC(t.y, t.m - 1, t.d));
+      dt.setUTCDate(dt.getUTCDate() - 1);
+      return { m: dt.getUTCMonth() + 1, d: dt.getUTCDate() };
     }
 
     var out = [];
@@ -483,9 +479,10 @@
       '편관': -2, '정관': 2, '편인': -1, '정인': 1
     };
 
-    segs.forEach(function (s) {
-      // 2026년 안에서 시작하는 절기월만 사용
-      if (s.startY !== 2026) return;
+    for (var k = 0; k < trans.length; k++) {
+      var t = trans[k];
+      if (t.y !== 2026) continue;
+      var s = t, e = trans[k + 1] ? minusDay(trans[k + 1]) : { m: 12, d: 31 };
       var gan = s.gz.charAt(0), zhi = s.gz.charAt(1);
       var si = shiShen(dGan, gan);
       var siHide = shiShen(dGan, HIDE[zhi][0]);
@@ -507,26 +504,25 @@
       if (ganEl === yongEl || zhiEl === yongEl) sc += 6;
       else if (ganEl === helperEl || zhiEl === helperEl) sc += 3;
 
-      // 월별 순번에 따른 완만한 변동(같은 점수 반복 방지, 값은 고정)
       var idx = out.length;
       sc += [0, 2, -1, 3, 1, -2, 2, 0, 1, -1, 2, 1][idx % 12];
 
       sc = Math.max(40, Math.min(92, Math.round(sc)));
       out.push({
         index: idx + 1,
-        label: s.startM + '월',
+        label: s.m + '월',
         gz: s.gz,
         text: GAN_KR[gan] + ZHI_KR[zhi] + '월',
         hanja: s.gz,
-        start: s.startM + '/' + s.startD,
-        end: s.endM + '/' + s.endD,
+        start: s.m + '/' + s.d,
+        end: e.m + '/' + e.d,
         ganEl: ganEl, zhiEl: zhiEl,
         si: si, siHide: siHide,
         rels: rels,
         score: sc,
         level: sc >= 78 ? 'good' : sc >= 66 ? 'ok' : sc >= 54 ? 'flat' : 'warn'
       });
-    });
+    }
     return out;
   }
 
