@@ -1,10 +1,12 @@
 {
   "used": [
-    "2026-chongun"
+    "2026-chongun",
+    "money-leak"
   ],
   "last": {
     "date": "20261206",
-    "slug": "2026-chongun",
-    "note": "첫 게시본 — https://youtube.com/shorts/5wkVAw65Z-k"
+    "slug": "money-leak",
+    "url": "https://youtube.com/shorts/33I1wtxd9hQ",
+    "file": "/workspace/projects/saju-2026/promo/out/20261206_money-leak.mp4"
   }
 }
