@@ -73,7 +73,7 @@ VOICE = "ko-KR-SunHiNeural"
 VOICE_HOOK = ("+10%", "+3Hz")
 VOICE_BODY = ("-2%", "-1Hz")
 
-XFADE = 0.4          # scene cross-fade seconds
+XFADE = 0.25         # scene cross-fade seconds (짧게 — 자막 겹침 최소화)
 
 # 열람 코드·개인정보가 대본에 섞여 나가는 것을 막는 안전장치
 FORBIDDEN = re.compile(r"SAJU-[A-Z0-9]{6,}")
@@ -410,9 +410,12 @@ def make_clip(loop, scrim, layer_png, mp3, out, seconds, z0=1.0, zrate=0.0024):
         ":d=1:s=1080x1920:fps=30,"
         "eq=brightness=-0.05:saturation=1.06,setsar=1[bg];"
         "[bg][1:v]overlay=0:0:format=auto[sc];"
-        "[sc][2:v]overlay=0:0:format=auto,format=yuv420p[v];"
+        # 자막은 0.18초 페이드 인/아웃 — 장면 크로스페이드에서 두 자막이 겹쳐 보이지 않게
+        "[2:v]format=rgba,fade=t=in:st=0.24:d=0.14:alpha=1,"
+        "fade=t=out:st=%.2f:d=0.12:alpha=1[txt];"
+        "[sc][txt]overlay=0:0:format=auto,format=yuv420p[v];"
         "[3:a]aresample=48000,aformat=channel_layouts=stereo,apad[a]"
-    ) % (z0, zrate)
+    ) % (z0, zrate, max(0.0, seconds - 0.36))
     cmd = [FF, "-y", "-stream_loop", "-1", "-i", str(loop),
            "-loop", "1", "-i", str(scrim),
            "-loop", "1", "-i", str(layer_png),
