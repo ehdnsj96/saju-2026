@@ -509,6 +509,14 @@ select{
 .pg-text strong{font-size:13.5px;color:#f6eeda;font-weight:600;letter-spacing:-.01em}
 .pg-text em{font-style:normal;font-size:11.5px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pg-lock{font-size:12px;opacity:.55;flex:0 0 auto}
+/* 한글 단어가 줄 끝에서 잘리지 않도록 (매운맛 카피 가독성) */
+.panel p, .panel li, .hk-bomb, .hk-fact, .bomb-line, .bomb-rx,
+.paywall-lead, .month-detail, .hero .lede, .section-head h3,
+.paid-head h3, .result-hero .sub, .score-text p, .lock-cta p {
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
 .bank-holder{font-size:11.5px;color:var(--dim);letter-spacing:.01em}
 
 /* ============================================================
