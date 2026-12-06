@@ -509,3 +509,4 @@ select{
 .pg-text strong{font-size:13.5px;color:#f6eeda;font-weight:600;letter-spacing:-.01em}
 .pg-text em{font-style:normal;font-size:11.5px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pg-lock{font-size:12px;opacity:.55;flex:0 0 auto}
+.bank-holder{font-size:11.5px;color:var(--dim);letter-spacing:.01em}

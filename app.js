@@ -399,13 +399,12 @@
   }
 
   function monthDetailText(m) {
-    var head = C.SIP_MONTH[m.si].head;
     var tip = C.SIP_MONTH[m.si].tip;
     var neg = m.rels.filter(function (r) { return ['충', '형', '자형', '파', '해'].indexOf(r.type) >= 0; })[0];
     var pos = m.rels.filter(function (r) { return ['삼합', '육합'].indexOf(r.type) >= 0; })[0];
     if (neg) return C.REL_PHRASE[neg.type] + ' ' + tip;
-    if (pos) return head + '. ' + C.REL_PHRASE[pos.type];
-    return head + '. ' + tip;
+    if (pos) return C.REL_PHRASE[pos.type] + ' ' + tip;
+    return C.SIP_MONTH[m.si].head + '. ' + tip;
   }
 
   function monthListHTML(c) {
@@ -459,6 +458,9 @@
   }
 
   function monthChip(m) { return '<span class="chip gold">' + m.label + ' ' + m.text + '</span>'; }
+  function byMonth(a, b) { return a.index - b.index; }
+  function monthChips(arr) { return arr.slice().sort(byMonth).map(monthChip).join(' '); }
+  function monthLabels(arr) { return arr.slice().sort(byMonth).map(function (m) { return m.label; }).join(', '); }
 
   /* 사주 기본 카드 (개인) */
   function soloFreeBlocks(c) {
@@ -557,11 +559,11 @@
     var mm = moneyMonths(c);
     out.push({
       num: '01', title: '재물 · 투자운과 돈 모이는 달',
-      teaser: '재물운 ' + c.scores.money + '점 · 돈이 모이는 달 ' + mm.map(function (m) { return m.label; }).join(', '),
+      teaser: '재물운 ' + c.scores.money + '점 · 돈이 모이는 달 ' + monthLabels(mm),
       body: '<div class="panel">' +
         '<p class="hl">재물운 ' + c.scores.money + '점 · 2026년</p>' +
         '<p>' + sip.money + '</p>' +
-        '<p><strong>돈이 모이는 달</strong> — ' + mm.map(monthChip).join(' ') + '</p>' +
+        '<p><strong>돈이 모이는 달</strong> — ' + monthChips(mm) + '</p>' +
         '<p class="dim">' + mm[0].label + '은 ' + C.SIP_MONTH[mm[0].si].head + '. 이 달에 들어오는 제안·결제·수입은 그대로 흘려보내지 말고 기록해 두세요. ' +
         '반대로 ' + idxWorst.label + '은 ' + monthCaution(idxWorst) + ' 큰 지출과 보증은 미루는 편이 좋습니다.</p>' +
         '</div>'
@@ -575,7 +577,7 @@
       body: '<div class="panel">' +
         '<p class="hl">직장운 ' + c.scores.work + '점</p>' +
         '<p>' + sip.work + '</p>' +
-        '<p><strong>귀인이 오는 달</strong> — ' + wm.map(monthChip).join(' ') + '</p>' +
+        '<p><strong>귀인이 오는 달</strong> — ' + monthChips(wm) + '</p>' +
         '<p class="dim">귀인은 <strong>' + guideEl + '(' + S.EL_HANJA[guideEl] + ')</strong> 기운을 가진 사람입니다. ' +
         GUIDE_HINT[guideEl] + '과 인연이 닿을 때 일이 풀립니다. 이직·면접·발표는 ' + wm[0].label + '에 잡는 것이 가장 유리합니다.</p>' +
         '</div>'
@@ -591,7 +593,7 @@
         (c.seun.dohwa
           ? '<p>2026년은 ' + P + ' 사주에 <strong>도화(桃花)</strong>가 들어오는 해입니다. 새로운 인연이 눈에 들어오고, 기존 관계에서도 설렘이 다시 올라옵니다. 다만 인연이 많아지는 만큼 선택이 흐려질 수 있으니, 기준을 먼저 정해 두세요.</p>'
           : '<p>2026년은 도화가 크게 들어오는 해는 아니지만, ' + lm[0].label + '을 중심으로 관계가 정리되는 흐름입니다. 급하게 만들기보다 이미 있는 인연을 깊게 하는 쪽이 좋습니다.</p>') +
-        '<p><strong>관계가 풀리는 달</strong> — ' + lm.map(monthChip).join(' ') + '</p>' +
+        '<p><strong>관계가 풀리는 달</strong> — ' + monthChips(lm) + '</p>' +
         '<p class="dim">배우자성은 ' + (c.input.gender === 'F' ? '관성(정관·편관)' : '재성(정재·편재)') + '으로 봅니다. ' + spousText(c) + '</p>' +
         '</div>'
     });
@@ -696,8 +698,8 @@
       body: '<div class="panel">' +
         '<p><strong>' + nmA + '</strong> — 총운 ' + a.scores.total + '점 · ' + gradeText(a.scores.total) + ' · 키워드 ' + a.keywords.join(' / ') + '</p>' +
         '<p><strong>' + nmB + '</strong> — 총운 ' + b.scores.total + '점 · ' + gradeText(b.scores.total) + ' · 키워드 ' + b.keywords.join(' / ') + '</p>' +
-        '<p><strong>두 사람이 함께 조심할 달</strong> — ' + worstMonths(a, 1).map(monthChip).join(' ') + ' ' + worstMonths(b, 1).map(monthChip).join(' ') + '</p>' +
-        '<p><strong>관계가 좋아지는 달</strong> — ' + bestMonths(a, 1).map(monthChip).join(' ') + ' ' + bestMonths(b, 1).map(monthChip).join(' ') + '</p>' +
+        '<p><strong>두 사람이 함께 조심할 달</strong> — ' + monthChips([worstMonths(a, 1)[0], worstMonths(b, 1)[0]]) + '</p>' +
+        '<p><strong>관계가 좋아지는 달</strong> — ' + monthChips([bestMonths(a, 1)[0], bestMonths(b, 1)[0]]) + '</p>' +
         '<p class="dim">두 사람의 월운이 모두 낮은 달에는 큰 결정(이사·결혼·동업)을 피하고, 한 사람이라도 좋은 달에 맞춰 이야기를 꺼내는 것이 좋습니다.</p>' +
         '</div>'
     });
