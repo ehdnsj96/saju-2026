@@ -51,10 +51,16 @@ var PAYMENT_CONFIG = {
 - 음력→양력 변환은 표준 만세력 기준이라, 드물게 한국천문연구원 음력과 하루 차이가 날 수 있습니다.
   정확한 계산이 필요하면 양력 생년월일을 권장합니다.
 
+## 검수용
+
+- 배포 주소 그대로 확인: `https://ehdnsj96.github.io/saju-2026/?preview=unlock`
+  (잠금이 풀린 전체 리포트가 보이고, 상단에 「미리보기 모드」 표시가 붙습니다. 일반 방문자에게는 보이지 않습니다.)
+- 열람 코드 기본값 `2026SAJU` — 결제 확인 후 구매자에게 이 코드를 알려 주면 됩니다.
+
 ## 테스트
 
 ```bash
 pip install quickjs
-python3 test/selftest.py       # 엔진 계산 확인
+python3 test/selftest.py       # 엔진 계산 확인(여러 생년월일시)
 python3 test/check_content.py  # 해설 데이터 누락 확인
 ```
