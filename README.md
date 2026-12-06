@@ -1,10 +1,11 @@
 # 2026 병오년 신년 사주·궁합 리포트
 
 생년월일시로 만세력 사주를 계산해 2026년 병오년의 흐름을 풀어 주는 정적 웹앱입니다.
-빌드 도구 없이 HTML/CSS/JS만으로 동작하며, GitHub Pages에 그대로 올릴 수 있습니다.
+빌드 도구 없이 HTML/CSS/JS만으로 동작하며, GitHub Pages에 그대로 올라갑니다.
 
 - 배포 주소: https://ehdnsj96.github.io/saju-2026/
-- 제작자 미리보기(잠금 해제): `?preview=unlock` — 일반 방문자에게는 안내되지 않습니다.
+- 무료로 보이는 범위: 사주 여덟 글자(사주 원국), 오행 분포, 일간 요약
+- 전체 리포트: 재물·직장·연애·월별 운세·개운 가이드 (3,900원)
 
 ## 구성
 
@@ -14,7 +15,7 @@
 | `style.css` | 디자인(모바일 퍼스트) |
 | `saju.js` | 사주 계산 엔진(오행·십신·세운·월운·강약·궁합) |
 | `content.js` | 해설 문장(일간 10종·십신 10종·오행·개운) |
-| `app.js` | 화면 렌더링·결제·공유·잠금 해제 |
+| `app.js` | 화면 렌더링·결제·공유 |
 | `vendor/lunar.js` | 만세력 라이브러리 [lunar-javascript](https://github.com/6tail/lunar-javascript) (MIT) |
 
 ## 계산 방식
@@ -31,17 +32,18 @@
 ```js
 var PAYMENT_CONFIG = {
   priceLabel: '3,900원',
-  bank: { name: '신한은행', number: '000-000-000000', holder: '김*민' },  // 실제 계좌로 교체
+  bank: { name: '신한은행', number: '110-436-650893', holder: '김*민' },
   payUrl: '',            // 카카오페이·토스 송금 링크가 있으면 주소 입력
-  contactEmail: '',      // 입금 확인 요청을 받을 이메일
-  contactUrl: '',        // 카카오톡 채널·오픈채팅 주소
-  unlockCodeHash: '...', // SHA-256(열람 코드). 기본 코드는 2026SAJU (테스트·검수용)
+  contactUrl: 'https://open.kakao.com/o/sQfxNc0i', // 입금 확인 창구
+  unlockCodeHash: '…',   // SHA-256(열람 코드). 코드 원문은 저장소에 두지 않습니다.
 };
 ```
 
 - 계좌·예금주는 `bank` 값만 바꾸면 사이트에 그대로 반영됩니다.
-- 열람 코드를 바꾸려면 새 코드의 SHA-256 값을 `unlockCodeHash`에 넣습니다.
-  `python3 -c "import hashlib;print(hashlib.sha256('새코드'.encode()).hexdigest())"`
+- 열람 코드를 바꾸려면 새 코드의 SHA-256 값만 `unlockCodeHash`에 넣습니다.
+  `python3 -c "import hashlib;print(hashlib.sha256('새코드'.upper().encode()).hexdigest())"`
+  코드는 결제를 확인한 구매자에게만 개별로 전달하고, 저장소·문서·메신저 공개 채널에는 남기지 않습니다.
+- 입력은 앞뒤 공백을 지우고 대문자로 맞춘 뒤 해시와 비교합니다.
 - `contactEmail` 또는 `contactUrl`을 채우면 결제 모달의 「확인 요청」이 그 채널로 연결됩니다.
 
 ## 알려진 한계
@@ -50,12 +52,6 @@ var PAYMENT_CONFIG = {
   기술적으로 완전히 막지는 못합니다(마이크로 상품 기준의 관용적 수준).
 - 음력→양력 변환은 표준 만세력 기준이라, 드물게 한국천문연구원 음력과 하루 차이가 날 수 있습니다.
   정확한 계산이 필요하면 양력 생년월일을 권장합니다.
-
-## 검수용
-
-- 배포 주소 그대로 확인: `https://ehdnsj96.github.io/saju-2026/?preview=unlock`
-  (잠금이 풀린 전체 리포트가 보이고, 상단에 「미리보기 모드」 표시가 붙습니다. 일반 방문자에게는 보이지 않습니다.)
-- 열람 코드 기본값 `2026SAJU` — 결제 확인 후 구매자에게 이 코드를 알려 주면 됩니다.
 
 ## 테스트
 

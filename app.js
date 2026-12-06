@@ -27,10 +27,10 @@
     contactUrl: 'https://open.kakao.com/o/sQfxNc0i',
     contactLabel: '오픈채팅으로 입금 확인 보내기',
 
-    // ④ 열람 코드 (결제 확인 후 구매자에게 알려 줄 코드)
-    //    기본 코드: 2026SAJU  → 아래 해시가 그 값입니다. 코드를 바꾸면 해시도 바꿔 주세요.
-    //    (새 해시 = SHA-256(새 코드) 값)
-    unlockCodeHash: '7fdefdacbfd1a68f5479e0441f24e2de75e62d121d46e6a48c44011dc1911538',
+    // ④ 열람 코드 (결제 확인 후 구매자에게만 알려 주는 비공개 코드)
+    //    코드는 이 파일에 적지 않습니다. 바꿀 때는 새 코드의 SHA-256 값만 아래에 넣습니다.
+    //    python3 -c "import hashlib,getpass;print(hashlib.sha256(getpass.getpass().strip().upper().encode()).hexdigest())"
+    unlockCodeHash: '6d1fb5b215ac2f3eaf7a5f44257f2be8a5f56dfe2743cc5be40ed0951940b753',
 
     orderPrefix: 'SAJU'
   };
@@ -944,26 +944,13 @@
     }
     return Promise.resolve(null);
   }
-  function simpleHash(str) {
-    var h1 = 5381, h2 = 52711;
-    for (var i = 0; i < str.length; i++) {
-      var c = str.charCodeAt(i);
-      h1 = (h1 * 33) ^ c; h2 = (h2 * 33) ^ c;
-    }
-    return ((h1 >>> 0).toString(16) + (h2 >>> 0).toString(16)).padStart(16, '0');
-  }
-
   function tryUnlock() {
-    var code = ($('unlock-code').value || '').trim();
+    var code = ($('unlock-code').value || '').replace(/\s/g, '').toUpperCase();
     var msg = $('code-msg');
     if (!code) { msg.textContent = '열람 코드를 입력해 주세요.'; return; }
     var target = PAYMENT_CONFIG.unlockCodeHash;
     sha256(code).then(function (hex) {
       if (hex && hex === target) {
-        unlockNow();
-      } else if (simpleHash(code) === target) {
-        unlockNow();
-      } else if (hex === null && simpleHash(code) === target) {
         unlockNow();
       } else {
         msg.textContent = '코드가 맞지 않습니다. 결제 확인 후 받은 코드를 확인해 주세요.';
@@ -993,13 +980,10 @@
       '</div>';
     document.body.appendChild(bar);
 
-    var q = new URLSearchParams(location.search);
-    state.preview = q.get('preview') === 'unlock';
+    state.preview = false;
     var saved = null;
     try { saved = localStorage.getItem(LS.unlock) === '1'; } catch (e) { }
-    state.unlocked = state.preview || saved;
-
-    if (state.unlocked && !state.preview) { /* 구매자: 안내만 */ }
+    state.unlocked = saved;
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
