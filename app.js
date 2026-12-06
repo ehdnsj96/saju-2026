@@ -218,6 +218,9 @@
       $('leap-' + fid(p)).addEventListener('change', function () { updateDays(p); });
     });
 
+    $('saju-form').addEventListener('change', function () { $('form-error').hidden = true; });
+    $('saju-form').addEventListener('input', function () { $('form-error').hidden = true; });
+
     $('saju-form').addEventListener('submit', function (e) {
       e.preventDefault();
       run();
@@ -447,33 +450,23 @@
     return arr.slice(0, n);
   }
 
-  function moneyMonths(c) {
-    // 재성·식상이 들어오는 달을 우선
-    var arr = c.months.slice().sort(function (a, b) {
-      var wa = (C.SIP[a.si] && ['편재', '정재', '식신'].indexOf(a.si) >= 0) ? 6 : 0;
-      var wb = (C.SIP[b.si] && ['편재', '정재', '식신'].indexOf(b.si) >= 0) ? 6 : 0;
+  function pickMonths(c, pref, weight, relBonus) {
+    var pool = c.months.filter(function (m) { return m.score >= 55; });
+    if (pool.length < 2) pool = c.months.slice();
+    return pool.slice().sort(function (a, b) {
+      var wa = pref.indexOf(a.si) >= 0 ? weight : 0;
+      var wb = pref.indexOf(b.si) >= 0 ? weight : 0;
+      if (relBonus) {
+        if (a.rels.some(function (r) { return r.type === '육합' || r.type === '삼합'; })) wa += relBonus;
+        if (b.rels.some(function (r) { return r.type === '육합' || r.type === '삼합'; })) wb += relBonus;
+      }
       return (b.score + wb) - (a.score + wa);
-    });
-    return arr.slice(0, 2);
+    }).slice(0, 2);
   }
 
-  function workMonths(c) {
-    var arr = c.months.slice().sort(function (a, b) {
-      var wa = ['정관', '정인', '편관'].indexOf(a.si) >= 0 ? 6 : 0;
-      var wb = ['정관', '정인', '편관'].indexOf(b.si) >= 0 ? 6 : 0;
-      return (b.score + wb) - (a.score + wa);
-    });
-    return arr.slice(0, 2);
-  }
-
-  function loveMonths(c) {
-    var arr = c.months.slice().sort(function (a, b) {
-      var wa = ['정재', '정관', '편재'].indexOf(a.si) >= 0 ? 5 : 0;
-      var wb = ['정재', '정관', '편재'].indexOf(b.si) >= 0 ? 5 : 0;
-      return (b.score + wb) - (a.score + wa);
-    });
-    return arr.slice(0, 2);
-  }
+  function moneyMonths(c) { return pickMonths(c, ['편재', '정재', '식신'], 10, 0); }
+  function workMonths(c) { return pickMonths(c, ['정관', '정인', '편관'], 10, 0); }
+  function loveMonths(c) { return pickMonths(c, ['정재', '정관', '편재'], 10, 6); }
 
   function monthChip(m) { return '<span class="chip gold">' + m.label + ' ' + m.text + '</span>'; }
   function byMonth(a, b) { return a.index - b.index; }
@@ -512,7 +505,7 @@
       scoreRing(c.scores.total, gradeText(c.scores.total)) +
       '<div class="kw-row" style="margin:14px 0 4px">' + c.keywords.map(function (k) { return '<span class="kw">' + k + '</span>'; }).join('') + '</div>' +
       seunParagraph(c) +
-      '<p class="dim">사주 강약 — ' + c.strength.label + '(신강도 ' + Math.round(c.strength.ratio * 100) + '%). ' + C.STRENGTH_NOTE[c.strength.label] + '</p>' +
+      '<p class="dim">사주 강약 — ' + c.strength.label + ' · 신강도 ' + Math.round(c.strength.ratio * 100) + '%. ' + C.STRENGTH_NOTE[c.strength.label] + '</p>' +
       '</div>', '무료');
 
     return html;

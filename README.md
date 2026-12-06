@@ -31,14 +31,15 @@
 ```js
 var PAYMENT_CONFIG = {
   priceLabel: '3,900원',
-  bank: { name: '신한은행', number: '110-436-650893', holder: '김*민' },
+  bank: { name: '신한은행', number: '000-000-000000', holder: '김*민' },  // 실제 계좌로 교체
   payUrl: '',            // 카카오페이·토스 송금 링크가 있으면 주소 입력
   contactEmail: '',      // 입금 확인 요청을 받을 이메일
   contactUrl: '',        // 카카오톡 채널·오픈채팅 주소
-  unlockCodeHash: '...', // SHA-256(열람 코드). 기본 코드는 2026SAJU
+  unlockCodeHash: '...', // SHA-256(열람 코드). 기본 코드는 2026SAJU (테스트·검수용)
 };
 ```
 
+- 계좌·예금주는 `bank` 값만 바꾸면 사이트에 그대로 반영됩니다.
 - 열람 코드를 바꾸려면 새 코드의 SHA-256 값을 `unlockCodeHash`에 넣습니다.
   `python3 -c "import hashlib;print(hashlib.sha256('새코드'.encode()).hexdigest())"`
 - `contactEmail` 또는 `contactUrl`을 채우면 결제 모달의 「확인 요청」이 그 채널로 연결됩니다.
