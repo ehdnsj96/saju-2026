@@ -1008,9 +1008,6 @@
   /* 테스트·검증용 (UI에서는 쓰지 않음) */
   window.__saju = {
     analyze: function (input) { return S.analyze(input); },
-    compat: function (a, b) { return S.compat(S.analyze(a), S.analyze(b)); },
-    state: state,
-    setUnlocked: function (v) { setUnlocked(v); render(); },
-    PAYMENT_CONFIG: PAYMENT_CONFIG
+    compat: function (a, b) { return S.compat(S.analyze(a), S.analyze(b)); }
   };
 })();
