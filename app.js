@@ -692,7 +692,7 @@
       teaser: cp.fillNote.length ? cp.fillNote[0] : '서로의 오행이 비슷한 구조',
       body: '<div class="panel">' +
         '<p><strong>서로 채워주는 부분</strong></p>' +
-        (cp.fillNote.length ? '<ul class="list-check">' + cp.fillNote.map(function (x) { return '<li>' + x.replace(/\bA\b/g, nmA).replace(/\bB\b/g, nmB) + '</li>'; }).join('') + '</ul>'
+        (cp.fillNote.length ? '<ul class="list-check">' + cp.fillNote.map(function (x) { return '<li>' + nameFill(x, nmA, nmB) + '</li>'; }).join('') + '</ul>'
           : '<p class="dim">두 사람의 오행이 비슷하게 채워져 있어, 서로 부족한 곳을 기대하기보다 각자 자기 기운을 관리하는 편이 좋습니다.</p>') +
         '<p><strong>부딪히기 쉬운 지점</strong></p>' +
         '<p>' + clashText(cp) + '</p>' +
@@ -730,6 +730,14 @@
     });
 
     return out;
+  }
+
+  function nameFill(x, nmA, nmB) {
+    return String(x)
+      .replace(/A가/g, nmA + josa(nmA, '이', '가'))
+      .replace(/B가/g, nmB + josa(nmB, '이', '가'))
+      .replace(/\bA\b/g, nmA)
+      .replace(/\bB\b/g, nmB);
   }
 
   function elementText(cp, nmA, nmB) {
