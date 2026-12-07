@@ -1,12 +1,15 @@
 {
   "used": [
     "2026-chongun",
-    "money-leak"
+    "money-leak",
+    "job-regret"
   ],
   "last": {
-    "date": "20261206",
-    "slug": "money-leak",
-    "url": "https://youtube.com/shorts/33I1wtxd9hQ",
-    "file": "/workspace/projects/saju-2026/promo/out/20261206_money-leak.mp4"
+    "date": "20261207",
+    "slug": "job-regret",
+    "file": "/workspace/projects/saju-2026/promo/out/20261207_job-regret.mp4",
+    "category": "work",
+    "plate": "bg_destiny.mp4",
+    "youtube_url": "https://youtube.com/shorts/Sra9dQYmCYM"
   }
 }
