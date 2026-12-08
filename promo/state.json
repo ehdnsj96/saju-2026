@@ -2,14 +2,15 @@
   "used": [
     "2026-chongun",
     "money-leak",
-    "job-regret"
+    "job-regret",
+    "couple-clash"
   ],
   "last": {
-    "date": "20261207",
-    "slug": "job-regret",
-    "file": "/workspace/projects/saju-2026/promo/out/20261207_job-regret.mp4",
-    "category": "work",
-    "plate": "bg_destiny.mp4",
-    "youtube_url": "https://youtube.com/shorts/Sra9dQYmCYM"
+    "date": "20261208",
+    "slug": "couple-clash",
+    "file": "/workspace/projects/saju-2026/promo/out/20261208_couple-clash.mp4",
+    "category": "love",
+    "plate": "bg_love.mp4",
+    "youtube_url": "https://youtube.com/shorts/PTb0t7LV3Fc"
   }
 }
