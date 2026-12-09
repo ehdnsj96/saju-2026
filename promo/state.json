@@ -3,14 +3,15 @@
     "2026-chongun",
     "money-leak",
     "job-regret",
-    "couple-clash"
+    "couple-clash",
+    "free-fortune"
   ],
   "last": {
-    "date": "20261208",
-    "slug": "couple-clash",
-    "file": "/workspace/projects/saju-2026/promo/out/20261208_couple-clash.mp4",
-    "category": "love",
-    "plate": "bg_love.mp4",
-    "youtube_url": "https://youtube.com/shorts/PTb0t7LV3Fc"
+    "date": "20261209",
+    "slug": "free-fortune",
+    "file": "/workspace/projects/saju-2026/promo/out/20261209_free-fortune.mp4",
+    "category": "general",
+    "plate": "bg_destiny.mp4",
+    "youtube_url": "https://youtube.com/shorts/UD5EvCwMtjU"
   }
 }
