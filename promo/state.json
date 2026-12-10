@@ -5,14 +5,15 @@
     "job-regret",
     "couple-clash",
     "free-fortune",
-    "daebak-vs"
+    "daebak-vs",
+    "money-none"
   ],
   "last": {
-    "date": "20261209",
-    "slug": "daebak-vs",
-    "file": "/workspace/projects/saju-2026/promo/out/20261209_daebak-vs.mp4",
-    "category": "general",
-    "plate": "bg_destiny.mp4",
-    "youtube_url": "https://youtube.com/shorts/CG4Cu0x4yJw"
+    "date": "20261210",
+    "slug": "money-none",
+    "file": "/workspace/projects/saju-2026/promo/out/20261210_money-none.mp4",
+    "category": "money",
+    "plate": "bg_wealth.mp4",
+    "youtube_url": "https://youtube.com/shorts/FaYgP1ih_ZM"
   }
 }
