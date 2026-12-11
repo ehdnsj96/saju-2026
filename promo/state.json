@@ -1,20 +1,23 @@
 {
-  "used": [
-    "2026-chongun",
-    "money-leak",
-    "job-regret",
-    "couple-clash",
-    "free-fortune",
-    "daebak-vs",
-    "money-none",
-    "work-stuck"
-  ],
-  "last": {
-    "date": "20261211",
-    "slug": "work-stuck",
-    "file": "/workspace/projects/saju-2026/promo/out/20261211_work-stuck.mp4",
-    "category": "work",
-    "plate": "bg_destiny.mp4",
-    "youtube_url": "https://youtube.com/shorts/QQLDo_YabvI"
-  }
+ "used": [
+  "2026-chongun",
+  "money-leak",
+  "job-regret",
+  "couple-clash",
+  "free-fortune",
+  "daebak-vs",
+  "money-none",
+  "work-stuck",
+  "love-tire"
+ ],
+ "last": {
+  "date": "20261211",
+  "slug": "love-tire",
+  "file": "/workspace/projects/saju-2026/promo/out/20261211_love-tire.mp4",
+  "category": "love",
+  "plate": "bg_love.mp4",
+  "url": "https://youtube.com/shorts/jZDUrgxun9k",
+  "published_at": "2026-12-11T19:40:00+09:00",
+  "run": "19:30"
+ }
 }
