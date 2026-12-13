@@ -11,17 +11,19 @@
     "love-tire",
     "december-warning",
     "ex-return",
-    "salary-timing"
+    "salary-timing",
+    "move-house"
   ],
   "last": {
     "date": "20261213",
-    "slug": "salary-timing",
-    "file": "/workspace/projects/saju-2026/promo/out/20261213_salary-timing.mp4",
-    "category": "money",
-    "plate": "bg_wealth.mp4",
-    "url": "https://youtube.com/shorts/gViqPLab1fU",
-    "published_at": "2026-12-13T12:35:00+09:00",
-    "run": "12:30",
+    "slug": "move-house",
+    "file": "/workspace/projects/saju-2026/promo/out/20261213_move-house.mp4",
+    "category": "general",
+    "plate": "bg_destiny.mp4",
+    "url": "https://youtube.com/shorts/Eu0z2a9s7aQ",
+    "published_at": "2026-12-13T19:33:00+09:00",
+    "run": "19:30",
+    "title": "2026년 이사하면 안 되는 달",
     "pinned_comment": "2026 병오년 내 사주·궁합 무료로 바로 확인하기 👉 https://ehdnsj96.github.io/saju-2026/"
   }
 }
