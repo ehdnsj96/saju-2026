@@ -10,16 +10,18 @@
     "work-stuck",
     "love-tire",
     "december-warning",
-    "ex-return"
+    "ex-return",
+    "salary-timing"
   ],
   "last": {
-    "date": "20261212",
-    "slug": "ex-return",
-    "file": "/workspace/projects/saju-2026/promo/out/20261212_ex-return.mp4",
-    "category": "love",
-    "plate": "bg_love.mp4",
-    "url": "https://youtube.com/shorts/WcqGNfMg6SY",
-    "published_at": "2026-12-12T19:45:00+09:00",
-    "run": "19:30"
+    "date": "20261213",
+    "slug": "salary-timing",
+    "file": "/workspace/projects/saju-2026/promo/out/20261213_salary-timing.mp4",
+    "category": "money",
+    "plate": "bg_wealth.mp4",
+    "url": "https://youtube.com/shorts/gViqPLab1fU",
+    "published_at": "2026-12-13T12:35:00+09:00",
+    "run": "12:30",
+    "pinned_comment": "2026 병오년 내 사주·궁합 무료로 바로 확인하기 👉 https://ehdnsj96.github.io/saju-2026/"
   }
 }
