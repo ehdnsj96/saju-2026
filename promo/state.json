@@ -14,18 +14,45 @@
     "salary-timing",
     "move-house",
     "saju-myth",
-    "money-two-months"
+    "money-two-months",
+    "bonus-leak"
   ],
   "last": {
     "date": "20261215",
-    "slug": "money-two-months",
-    "file": "/workspace/projects/saju-2026/promo/out/20261215_money-two-months.mp4",
-    "category": "money",
-    "plate": "bg_wealth.mp4",
-    "url": "https://youtube.com/shorts/9hNwReNZFL8",
-    "published_at": "2026-12-15T12:36:00+09:00",
-    "run": "12:30",
-    "title": "2026년 돈이 들어오는 달은 딱 두 달입니다",
+    "slug": "bonus-leak",
+    "file": "/workspace/projects/saju-2026/promo/out/20261215_bonus-leak.mp4",
+    "category": "general",
+    "plate": "bg_destiny.mp4",
+    "url": "https://youtube.com/shorts/3JxgqHQf2xc",
+    "published_at": "2026-12-15T19:38:30+09:00",
+    "run": "19:30",
+    "title": "연말 상여금, 이 사주는 통장에 못 남깁니다",
     "pinned_comment": "2026 병오년 내 사주·궁합 무료로 바로 확인하기 👉 https://ehdnsj96.github.io/saju-2026/"
-  }
+  },
+  "history": [
+    {
+      "date": "20261215",
+      "slug": "money-two-months",
+      "file": "/workspace/projects/saju-2026/promo/out/20261215_money-two-months.mp4",
+      "category": "money",
+      "plate": "bg_wealth.mp4",
+      "url": "https://youtube.com/shorts/9hNwReNZFL8",
+      "published_at": "2026-12-15T12:36:00+09:00",
+      "run": "12:30",
+      "title": "2026년 돈이 들어오는 달은 딱 두 달입니다",
+      "pinned_comment": "2026 병오년 내 사주·궁합 무료로 바로 확인하기 👉 https://ehdnsj96.github.io/saju-2026/"
+    },
+    {
+      "date": "20261215",
+      "slug": "bonus-leak",
+      "file": "/workspace/projects/saju-2026/promo/out/20261215_bonus-leak.mp4",
+      "category": "general",
+      "plate": "bg_destiny.mp4",
+      "url": "https://youtube.com/shorts/3JxgqHQf2xc",
+      "published_at": "2026-12-15T19:38:30+09:00",
+      "run": "19:30",
+      "title": "연말 상여금, 이 사주는 통장에 못 남깁니다",
+      "pinned_comment": "2026 병오년 내 사주·궁합 무료로 바로 확인하기 👉 https://ehdnsj96.github.io/saju-2026/"
+    }
+  ]
 }
