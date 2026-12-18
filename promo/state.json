@@ -19,18 +19,19 @@
     "january-job",
     "jeongmi-love",
     "newyear-money",
-    "yearend-gathering"
+    "yearend-gathering",
+    "year-end-body-signal"
   ],
   "last": {
-    "date": "20261217",
-    "slug": "yearend-gathering",
-    "file": "/workspace/projects/saju-2026/promo/out/20261217_yearend-gathering.mp4",
+    "date": "20261218",
+    "slug": "year-end-body-signal",
+    "file": "/workspace/projects/saju-2026/promo/out/20261218_year-end-body-signal.mp4",
     "category": "general",
     "plate": "bg_destiny.mp4",
-    "url": "https://youtube.com/shorts/2KBbOt-f_Vg",
-    "published_at": "2026-12-17T19:35:00+09:00",
-    "run": "19:30",
-    "title": "연말 모임에서 자꾸 상처받는 사주",
+    "url": "https://youtube.com/shorts/LLflNgRMKA4",
+    "published_at": "2026-12-18T12:38:00+09:00",
+    "run": "12:30",
+    "title": "연말, 이 사주는 몸이 먼저 멈추라고 합니다",
     "pinned_comment": "2026 병오년 내 사주·궁합 무료로 바로 확인하기 👉 https://ehdnsj96.github.io/saju-2026/"
   },
   "history": [
@@ -80,6 +81,18 @@
       "published_at": "2026-12-17T12:41:00+09:00",
       "run": "12:30",
       "title": "2027년 목돈, 잡는 사주와 흘리는 사주",
+      "pinned_comment": "2026 병오년 내 사주·궁합 무료로 바로 확인하기 👉 https://ehdnsj96.github.io/saju-2026/"
+    },
+    {
+      "date": "20261218",
+      "slug": "year-end-body-signal",
+      "file": "/workspace/projects/saju-2026/promo/out/20261218_year-end-body-signal.mp4",
+      "category": "general",
+      "plate": "bg_destiny.mp4",
+      "url": "https://youtube.com/shorts/LLflNgRMKA4",
+      "published_at": "2026-12-18T12:38:00+09:00",
+      "run": "12:30",
+      "title": "연말, 이 사주는 몸이 먼저 멈추라고 합니다",
       "pinned_comment": "2026 병오년 내 사주·궁합 무료로 바로 확인하기 👉 https://ehdnsj96.github.io/saju-2026/"
     }
   ]
